@@ -3,6 +3,7 @@ defmodule Hailstorm.Scenarios.IdleLoadTestScenario do
   Connects to the server and slowly adds more and more clients as an idle load test.
   """
   alias Hailstorm.Scenarios.IdleLoadTestScenario
+  alias Hailstorm.Workers.IdleWorker
 
   use Hailstorm.ScenarioNew
 
@@ -15,10 +16,14 @@ defmodule Hailstorm.Scenarios.IdleLoadTestScenario do
   end
 
   @impl GenServer
-  def handle_info(:tick, state) do
-    IO.puts state.count
+  def handle_info(:create_worker, state) do
+    x = Worker.start_worker(scenario().name, IdleWorker)
 
-    %{state | count: state.count + 1}
+    IO.puts ""
+    IO.inspect x, label: "#{__MODULE__}:#{__ENV__.line}"
+    IO.puts ""
+
+    state
     |> noreply()
   end
 
@@ -30,14 +35,8 @@ defmodule Hailstorm.Scenarios.IdleLoadTestScenario do
 
   @impl GenServer
   def init(_args) do
-    IO.puts ""
-    IO.inspect "INIT"
-    IO.puts ""
+    :timer.send_after(1000, :create_worker)
 
-    :timer.send_interval(1000, :tick)
-
-    {:ok, %{
-      count: 0
-    }}
+    {:ok, %{}}
   end
 end
