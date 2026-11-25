@@ -20,6 +20,7 @@ defmodule Hailstorm.ScenarioNew do
       @behaviour Hailstorm.ScenarioNew
 
       alias Hailstorm.ScenarioNew
+      alias Hailstorm.Worker
 
       use GenServer
 
@@ -54,10 +55,6 @@ defmodule Hailstorm.ScenarioNew do
         Hailstorm.TopLevelScenarioSupervisor,
         {Hailstorm.Scenario.Supervisor, scenario_module}
       )
-
-    IO.puts ""
-    IO.inspect result, label: "#{__MODULE__}:#{__ENV__.line}"
-    IO.puts ""
 
     case result do
       {:ok, _pid} ->
