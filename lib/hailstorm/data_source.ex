@@ -59,7 +59,8 @@ defmodule Hailstorm.DataSource do
   @impl GenServer
   def init(_arg) do
     Logger.metadata(actor_id: :data_source)
-    user_ids = TestUser.all() |> Enum.map(& &1.id)
+    # user_ids = TestUser.all() |> Enum.map(& &1.id)
+    user_ids = []
     {:ok, %{user_ids: user_ids, pool: %{}}}
   end
 
