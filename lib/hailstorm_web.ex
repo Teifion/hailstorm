@@ -49,6 +49,8 @@ defmodule HailstormWeb do
   def live_view do
     quote do
       use Phoenix.LiveView
+
+      alias Phoenix.LiveView
       alias Phoenix.LiveView.Socket
 
       defguard is_connected?(socket) when socket.transport_pid != nil
@@ -62,6 +64,13 @@ defmodule HailstormWeb do
   def live_component do
     quote do
       use Phoenix.LiveComponent
+
+      alias Phoenix.LiveComponent
+      alias Phoenix.LiveView.Socket
+
+      defguard is_connected?(socket) when socket.transport_pid != nil
+      def ok(socket), do: {:ok, socket}
+      def noreply(socket), do: {:noreply, socket}
 
       unquote(html_helpers())
     end

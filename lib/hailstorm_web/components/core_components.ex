@@ -740,21 +740,6 @@ defmodule HailstormWeb.CoreComponents do
     |> JS.pop_focus()
   end
 
-  @doc """
-  <.ui_deprecation_warning new_url={~p"/some/path"} />
-  """
-  attr :new_url, :string
-
-  def ui_deprecation_warning(assigns) do
-    ~H"""
-    <div class="alert alert-warning mt-4">
-      This page has been moved to the <a href={@new_url}>new UI</a>. If there is functionality missing from the new pages or errors present in them please
-      <a href="https://github.com/beyond-all-reason/teiserver/issues">create an issue</a>
-      on the Teiserver repo so we can ensure it's not missed.
-    </div>
-    """
-  end
-
   defp options_for_checkbox_array(options) do
     options
     |> Enum.map(fn
