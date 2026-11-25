@@ -81,7 +81,7 @@ defmodule Hailstorm.MixProject do
     [
       setup: ["deps.get", "assets.setup", "assets.build"],
       "assets.setup": ["tailwind.install --if-missing", "esbuild.install --if-missing"],
-      "assets.build": ["tailwind hailstorm", "esbuild hailstorm"],
+      "assets.build": ["compile", "tailwind hailstorm", "esbuild hailstorm"],
       "assets.deploy": [
         "tailwind hailstorm --minify",
         "esbuild hailstorm --minify",

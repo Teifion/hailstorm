@@ -1,4 +1,4 @@
-defmodule TeiserverWeb.CoreComponents do
+defmodule HailstormWeb.CoreComponents do
   @moduledoc """
   Provides core UI components.
   """
@@ -10,7 +10,6 @@ defmodule TeiserverWeb.CoreComponents do
   alias Phoenix.LiveView.JS
 
   use Phoenix.Component
-  use Gettext, backend: TeiserverWeb.Gettext
 
   @doc """
   Renders a modal.
@@ -70,7 +69,7 @@ defmodule TeiserverWeb.CoreComponents do
                   phx-click={hide_modal(@on_cancel, @id)}
                   type="button"
                   class="-m-3 flex-none p-3 opacity-20 hover:opacity-40 btn-close"
-                  aria-label={gettext("close")}
+                  aria-label="close"
                 >
                   <Fontawesome.icon icon="times" />
                 </button>
@@ -157,69 +156,13 @@ defmodule TeiserverWeb.CoreComponents do
           :if={@close}
           type="button"
           class={"btn btn-xs btn-soft btn-close btn-#{@kind}"}
-          aria-label={gettext("close")}
+          aria-label="close"
         >
           <Fontawesome.icon icon="times" style="regular" />
         </button>
       </div>
       <div class="toast-body">
         {msg}
-      </div>
-    </div>
-    """
-  end
-
-  @doc """
-  Shows the flash group with standard titles and content.
-  ## Examples
-      <.flash_group flash={@flash} />
-  """
-  attr :flash, :map, required: true, doc: "the map of flash messages"
-
-  def flash_group(assigns) do
-    # We set the z-index to 9999 because in some cases the toast is not correctly displaying
-    # over other elements even though it's a toast class
-    ~H"""
-    <div class="toast toast-top toast-end mt-25 z-9999">
-      <.flash id="flash-info" kind={:info} title="Information" role="alert" flash={@flash} />
-      <.flash id="flash-success" kind={:success} title="Success!" role="alert" flash={@flash} />
-      <.flash id="flash-warning" kind={:warning} title="Warning!" role="alert" flash={@flash} />
-      <.flash id="flash-error" kind={:error} title="Error!" role="alert" flash={@flash} />
-
-      <.flash
-        id="client-error"
-        kind={:error}
-        title={gettext("We can't find the internet")}
-        phx-disconnected={show(".phx-client-error #client-error") |> JS.remove_attribute("hidden")}
-        phx-connected={hide("#client-error") |> JS.set_attribute({"hidden", ""})}
-        hidden
-      >
-        {gettext("Attempting to reconnect")}
-      </.flash>
-    </div>
-    """
-  end
-
-  def oldflash_group(assigns) do
-    ~H"""
-    <div aria-live="polite" aria-atomic="true" class="position-relative h-1">
-      <div class="toast-container top-0 end-0 p-3">
-        <.flash id="flash-info" kind={:info} title="Information" role="alert" flash={@flash} />
-        <.flash id="flash-success" kind={:success} title="Success!" role="alert" flash={@flash} />
-        <.flash id="flash-warning" kind={:warning} title="Warning!" role="alert" flash={@flash} />
-        <.flash id="flash-error" kind={:error} title="Error!" role="alert" flash={@flash} />
-
-        <.flash
-          id="client-error"
-          kind={:error}
-          title={gettext("We can't find the internet")}
-          phx-disconnected={show(".phx-client-error #client-error") |> JS.remove_attribute("hidden")}
-          phx-connected={hide("#client-error") |> JS.set_attribute({"hidden", ""})}
-          hidden
-        >
-          {gettext("Attempting to reconnect")}
-          <%!-- <.icon name="hero-arrow-path" class="ml-1 size-3 motion-safe:animate-spin" /> --%>
-        </.flash>
       </div>
     </div>
     """
@@ -377,7 +320,7 @@ defmodule TeiserverWeb.CoreComponents do
 
     assigns
     |> assign(field: nil, id: assigns.id || field.id)
-    |> assign(:errors, Enum.map(errors, &translate_error(&1)))
+    |> assign(:errors, errors)
     |> assign_new(:name, fn -> if assigns.multiple, do: field.name <> "[]", else: field.name end)
     |> assign_new(:value, fn -> field.value end)
     |> input()
@@ -649,7 +592,7 @@ defmodule TeiserverWeb.CoreComponents do
         <thead class="">
           <tr>
             <th :for={col <- @col} class="">{col[:label]}</th>
-            <th :if={@action != []} class="visually-hidden"><span>{gettext("Actions")}</span></th>
+            <th :if={@action != []} class="visually-hidden"><span>Actions</span></th>
           </tr>
         </thead>
         <tbody
@@ -795,41 +738,6 @@ defmodule TeiserverWeb.CoreComponents do
     |> JS.hide(to: "##{id}", transition: {"block", "block", "hidden"})
     |> JS.remove_class("overflow-hidden", to: "body")
     |> JS.pop_focus()
-  end
-
-  @doc """
-  Translates an error message using gettext.
-  """
-  def translate_error({msg, opts}) do
-    # When using gettext, we typically pass the strings we want
-    # to translate as a static argument:
-    #
-    #     # Translate "is invalid" in the "errors" domain
-    #     dgettext("errors", "is invalid")
-    #
-    #     # Translate the number of files with plural rules
-    #     dngettext("errors", "1 file", "%{count} files", count)
-    #
-    # Because the error messages we show in our forms and APIs
-    # are defined inside Ecto, we need to translate them dynamically.
-    # This requires us to call the Gettext module passing our gettext
-    # backend as first argument.
-    #
-    # Note we use the "errors" domain, which means translations
-    # should be written to the errors.po file. The :count option is
-    # set by Ecto and indicates we should also apply plural rules.
-    if count = opts[:count] do
-      Gettext.dngettext(TeiserverWeb.Gettext, "errors", msg, msg, count, opts)
-    else
-      Gettext.dgettext(TeiserverWeb.Gettext, "errors", msg, opts)
-    end
-  end
-
-  @doc """
-  Translates the errors for a field from a keyword list of errors.
-  """
-  def translate_errors(errors, field) when is_list(errors) do
-    for {^field, {msg, opts}} <- errors, do: translate_error({msg, opts})
   end
 
   @doc """

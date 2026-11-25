@@ -24,14 +24,16 @@ defmodule HailstormWeb.Endpoint do
     at: "/",
     from: :hailstorm,
     gzip: not code_reloading?,
-    only: HailstormWeb.static_paths()
+    only: HailstormWeb.static_paths(),
+    raise_on_missing_only: code_reloading?
 
   # Code reloading can be explicitly enabled under the
   # :code_reloader configuration of your endpoint.
   if code_reloading? do
     socket "/phoenix/live_reload/socket", Phoenix.LiveReloader.Socket
-    plug Phoenix.LiveReloader
-    plug Phoenix.CodeReloader
+    plug(Phoenix.LiveReloader)
+    plug(Phoenix.CodeReloader)
+    # plug(Phoenix.Ecto.CheckRepoStatus, otp_app: :teiserver)
   end
 
   plug PromEx.Plug, prom_ex_module: Hailstorm.PromEx

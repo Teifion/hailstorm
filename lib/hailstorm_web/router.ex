@@ -20,6 +20,18 @@ defmodule HailstormWeb.Router do
     get "/", PageController, :home
   end
 
+  scope "/scenarios", HailstormWeb.ScenarioLive do
+    pipe_through([:browser])
+
+    live_session :staff_menu,
+      # layout: {TeiserverWeb.Layouts, :app},
+      on_mount: [
+        {Hailstorm.Plugs.DefaultsPlug, {:set, %{site_menu_active: "scenarios"}}}
+      ] do
+      live "/", Menu, :menu
+    end
+  end
+
   # Other scopes may use custom stacks.
   # scope "/api", HailstormWeb do
   #   pipe_through :api

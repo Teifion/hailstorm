@@ -7,7 +7,7 @@ defmodule Hailstorm.Monitoring do
 
   @worker_count_metrics_event_name [:prom_ex, :plugin, :hailstorm, :worker]
 
-  @impl Plugin
+  @impl true
   def event_metrics(_opts) do
     Event.build(
       :hailstorm_even_metrics,
@@ -22,7 +22,7 @@ defmodule Hailstorm.Monitoring do
     )
   end
 
-  @impl Plugin
+  @impl true
   def polling_metrics(opts) do
     poll_rate = Keyword.get(opts, :poll_rate, 1_000)
 
