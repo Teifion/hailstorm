@@ -14,17 +14,21 @@ defmodule HailstormWeb.Router do
     plug :accepts, ["json"]
   end
 
-  scope "/", HailstormWeb do
-    pipe_through :browser
+  scope "/", HailstormWeb.GeneralLive do
+    pipe_through([:browser])
 
-    get "/", PageController, :home
+    live_session :general_menu,
+      on_mount: [
+        {Hailstorm.Plugs.DefaultsPlug, {:set, %{site_menu_active: "scenarios"}}}
+      ] do
+      live "/", Menu, :menu
+    end
   end
 
   scope "/scenarios", HailstormWeb.ScenarioLive do
     pipe_through([:browser])
 
-    live_session :staff_menu,
-      # layout: {TeiserverWeb.Layouts, :app},
+    live_session :scenario_menu,
       on_mount: [
         {Hailstorm.Plugs.DefaultsPlug, {:set, %{site_menu_active: "scenarios"}}}
       ] do

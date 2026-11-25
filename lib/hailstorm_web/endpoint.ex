@@ -33,7 +33,7 @@ defmodule HailstormWeb.Endpoint do
     socket "/phoenix/live_reload/socket", Phoenix.LiveReloader.Socket
     plug(Phoenix.LiveReloader)
     plug(Phoenix.CodeReloader)
-    # plug(Phoenix.Ecto.CheckRepoStatus, otp_app: :teiserver)
+    # plug(Phoenix.Ecto.CheckRepoStatus, otp_app: :hailstorm)
   end
 
   plug PromEx.Plug, prom_ex_module: Hailstorm.PromEx

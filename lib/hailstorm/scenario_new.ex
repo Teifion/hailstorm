@@ -1,6 +1,9 @@
 defmodule Hailstorm.ScenarioNew do
   @moduledoc """
-  Macro for scenarios and functions related to them
+  Macro for scenarios and functions related to them.
+
+  A scenario holds all the information related to executing itself, typically building
+  behaviour through workers and their configuration.
   """
   alias Hailstorm.ScenarioNew
 
@@ -18,6 +21,7 @@ defmodule Hailstorm.ScenarioNew do
 
       alias Hailstorm.ScenarioNew
 
+      use GenServer
     end
   end
 
@@ -48,6 +52,10 @@ defmodule Hailstorm.ScenarioNew do
         Hailstorm.TopLevelScenarioSupervisor,
         {Hailstorm.Scenario.Supervisor, scenario_module}
       )
+
+    IO.puts ""
+    IO.inspect result, label: "#{__MODULE__}:#{__ENV__.line}"
+    IO.puts ""
 
     case result do
       {:ok, _pid} ->

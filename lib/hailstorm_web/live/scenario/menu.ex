@@ -5,38 +5,86 @@ defmodule HailstormWeb.ScenarioLive.Menu do
 
   use HailstormWeb, :live_view
 
-  @impl Phoenix.LiveView
+  @impl LiveView
   def mount(_params, _session, %Socket{} = socket) do
+    socket
+    |> get_scenario_data()
+    |> ok()
+  end
+
+  defp get_scenario_data(socket) do
     running_scenarios = System.list_running_scenarios()
     available_scenarios = ScenarioNew.list_scenarios()
 
     socket
     |> assign(running_scenarios: running_scenarios, available_scenarios: available_scenarios)
-    |> ok()
   end
 
-  @impl Phoenix.LiveView
+  @impl LiveView
+  def handle_event("start-scenario", %{"scenario" => scenario_name}, socket) do
+    scenario = socket.assigns.available_scenarios
+    |> Enum.find(fn %{name: name} ->
+      name == scenario_name
+    end)
+
+    if scenario do
+      ScenarioNew.start_scenario(scenario.module)
+
+      socket
+      |> put_flash(:info, "Scenario started")
+      |> get_scenario_data()
+      |> noreply()
+    else
+      socket
+      |> put_flash(:error, "Unable to find scenario")
+      |> noreply()
+    end
+  end
+
+  @impl LiveView
   def render(assigns) do
     ~H"""
-    <div class="mb-4">
-      <h3 class="text-xl font-bold">Running scenarios</h3>
-      <.table id="scenarios-table" rows={@running_scenarios} table_class="table-sm table-hover">
-        <:col :let={scenario} label="Name">{scenario.name}</:col>
-      </.table>
-    </div>
+    <Layouts.app flash={@flash}>
+      <div class="mb-4">
+        <h3 class="text-xl font-bold">Running scenarios</h3>
+        <.table id="scenarios-table" rows={@running_scenarios} table_class="table-sm table-hover">
+          <:col :let={scenario} label="Name">{scenario}</:col>
+        </.table>
+      </div>
 
-    <div class="mb-4">
-      <h3 class="text-xl font-bold">Available scenarios</h3>
-      <.table id="scenarios-table" rows={@available_scenarios} table_class="table-sm table-hover">
-        <:col :let={scenario} label="Name">{scenario.name}</:col>
-      </.table>
-    </div>
+      <div class="mb-4">
+        <h3 class="text-xl font-bold">Available scenarios</h3>
+        <.table id="scenarios-table" rows={@available_scenarios} table_class="table-sm table-hover">
+          <:col :let={scenario} label="Name">{scenario.name}</:col>
+          <:col :let={scenario} label="Status">
+            <span class="text-success" :if={Enum.member?(@running_scenarios, scenario.name)}><Fontawesome.icon icon="play" style="solid" /></span>
+            <span class="text-error" :if={not Enum.member?(@running_scenarios, scenario.name)}><Fontawesome.icon icon="square" style="solid" /></span>
+          </:col>
+          <:action :let={scenario}>
+            <span
+              disabled
+              class="btn btn-sm btn-secondary"
+              phx-click="pause-scenario"
+              phx-value-scenario={scenario.name}
+              :if={Enum.member?(@running_scenarios, scenario.name)}
+            >
+              <Fontawesome.icon icon="pause" style="regular" /> Pause scenario
+            </span>
 
-    <div class="menu-grid">
-      <.menu_page_link icon="fa-arrow-left" url={~p"/"}>
-        Back
-      </.menu_page_link>
-    </div>
+            <span
+              class="btn btn-sm btn-success"
+              phx-click="start-scenario"
+              phx-value-scenario={scenario.name}
+              :if={not Enum.member?(@running_scenarios, scenario.name)}
+            >
+              <Fontawesome.icon icon="play" style="regular" /> Start scenario
+            </span>
+          </:action>
+        </.table>
+      </div>
+
+      <.back navigate={~p"/"}>Back</.back>
+    </Layouts.app>
     """
   end
 end

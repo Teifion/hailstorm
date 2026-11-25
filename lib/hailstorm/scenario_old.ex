@@ -1,5 +1,7 @@
 defmodule Hailstorm.Scenario do
-  @moduledoc false
+  @moduledoc """
+  The old scenario method, will be removed as we migrate stuff over.
+  """
 
   alias Hailstorm.Scenario.StartTask
 
