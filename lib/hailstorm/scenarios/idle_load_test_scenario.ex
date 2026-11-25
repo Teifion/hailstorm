@@ -14,6 +14,14 @@ defmodule Hailstorm.Scenarios.IdleLoadTestScenario do
     }
   end
 
+  @impl GenServer
+  def handle_info(:tick, state) do
+    IO.puts state.count
+
+    %{state | count: state.count + 1}
+    |> noreply()
+  end
+
   def start_link(init_args) do
     # you may want to register your server with `name: __MODULE__`
     # as a third argument to `start_link`
@@ -26,6 +34,10 @@ defmodule Hailstorm.Scenarios.IdleLoadTestScenario do
     IO.inspect "INIT"
     IO.puts ""
 
-    {:ok, %{}}
+    :timer.send_interval(1000, :tick)
+
+    {:ok, %{
+      count: 0
+    }}
   end
 end

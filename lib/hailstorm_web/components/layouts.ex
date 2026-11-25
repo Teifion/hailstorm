@@ -54,8 +54,10 @@ defmodule HailstormWeb.Layouts do
   def flash_group(assigns) do
     ~H"""
     <div id={@id} aria-live="polite" class="toast toast-top toast-end z-9999">
-      <.flash kind={:info} flash={@flash} />
-      <.flash kind={:error} flash={@flash} />
+      <.flash id="flash-info" kind={:info} title="Information" role="alert" flash={@flash} />
+      <.flash id="flash-success" kind={:success} title="Success!" role="alert" flash={@flash} />
+      <.flash id="flash-warning" kind={:warning} title="Warning!" role="alert" flash={@flash} />
+      <.flash id="flash-error" kind={:error} title="Error!" role="alert" flash={@flash} />
 
       <.flash
         id="client-error"
@@ -63,17 +65,6 @@ defmodule HailstormWeb.Layouts do
         title="We can't find the internet"
         phx-disconnected={show(".phx-client-error #client-error") |> JS.remove_attribute("hidden")}
         phx-connected={hide("#client-error") |> JS.set_attribute({"hidden", ""})}
-        hidden
-      >
-        Attempting to reconnect
-      </.flash>
-
-      <.flash
-        id="server-error"
-        kind={:error}
-        title="Something went wrong!"
-        phx-disconnected={show(".phx-server-error #server-error") |> JS.remove_attribute("hidden")}
-        phx-connected={hide("#server-error") |> JS.set_attribute({"hidden", ""})}
         hidden
       >
         Attempting to reconnect

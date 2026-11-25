@@ -22,6 +22,8 @@ defmodule Hailstorm.ScenarioNew do
       alias Hailstorm.ScenarioNew
 
       use GenServer
+
+      def noreply(socket), do: {:noreply, socket}
     end
   end
 
@@ -69,4 +71,6 @@ defmodule Hailstorm.ScenarioNew do
         other
     end
   end
+
+  defdelegate stop_scenario(name), to: Hailstorm.Scenario.System
 end

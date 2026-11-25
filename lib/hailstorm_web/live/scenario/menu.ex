@@ -41,6 +41,15 @@ defmodule HailstormWeb.ScenarioLive.Menu do
     end
   end
 
+  def handle_event("stop-scenario", %{"scenario" => scenario_name}, socket) do
+    ScenarioNew.stop_scenario(scenario_name)
+
+    socket
+    |> put_flash(:info, "Scenario stopped")
+    |> get_scenario_data()
+    |> noreply()
+  end
+
   @impl LiveView
   def render(assigns) do
     ~H"""
@@ -62,13 +71,12 @@ defmodule HailstormWeb.ScenarioLive.Menu do
           </:col>
           <:action :let={scenario}>
             <span
-              disabled
-              class="btn btn-sm btn-secondary"
-              phx-click="pause-scenario"
+              class="btn btn-sm btn-error"
+              phx-click="stop-scenario"
               phx-value-scenario={scenario.name}
               :if={Enum.member?(@running_scenarios, scenario.name)}
             >
-              <Fontawesome.icon icon="pause" style="regular" /> Pause scenario
+              <Fontawesome.icon icon="square" style="solid" /> Stop scenario
             </span>
 
             <span
