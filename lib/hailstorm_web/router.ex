@@ -33,6 +33,7 @@ defmodule HailstormWeb.Router do
         {Hailstorm.Plugs.DefaultsPlug, {:set, %{site_menu_active: "scenarios"}}}
       ] do
       live "/", Menu, :menu
+      live "/show/:scenario_name", Show, :show
     end
   end
 

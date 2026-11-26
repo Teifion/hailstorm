@@ -1,0 +1,13 @@
+<Layouts.app flash={@flash} site_menu_active={@site_menu_active}>
+  <h3 class="font-bold text-xl">{@scenario_name} detail page</h3>
+  Worker count: {@worker_count}
+
+  <br /><br />
+
+  <h3 class="font-bold text-xl">Logs</h3>
+  <.table id="logs-table" rows={@streams.logs} table_class="table-sm table-hover">
+    <:col :let={{_id, log}} label="">{log.value}</:col>
+  </.table>
+
+  <.back navigate={~p"/scenarios"}>Back</.back>
+</Layouts.app>

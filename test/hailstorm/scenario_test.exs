@@ -3,14 +3,14 @@ defmodule Hailstorm.ScenarioTest do
 
   describe "rampup" do
     import Hailstorm.Scenario.Supervisor, only: [rampup: 3]
-    def check_total_actions([], total, _, _) when total <= 0, do: :ok
+    def check_total_actions([], total, _any, _any) when total <= 0, do: :ok
 
-    def check_total_actions(actions, total, _, _) do
+    def check_total_actions(actions, total, _any, _any) do
       t =
         for action <- actions do
           case action do
             {:spawn, i} -> i
-            {:sleep, _} -> 0
+            {:sleep, _any} -> 0
           end
         end
         |> Enum.sum()
@@ -20,11 +20,11 @@ defmodule Hailstorm.ScenarioTest do
         else: {:error, "Expected #{total} actions but got #{t}"}
     end
 
-    def check_total_sleep(actions, _, duration, _) do
+    def check_total_sleep(actions, _any, duration, _any) do
       t =
         for action <- actions do
           case action do
-            {:spawn, _} -> 0
+            {:spawn, _any} -> 0
             {:sleep, i} -> i
           end
         end
@@ -38,18 +38,18 @@ defmodule Hailstorm.ScenarioTest do
     @doc """
     make sure there is no sleep at either end
     """
-    def check_no_wasted_sleep(actions, _, _, _) do
+    def check_no_wasted_sleep(actions, _any, _any, _any) do
       case {actions, Enum.reverse(actions)} do
-        {[{:sleep, _} | _], _} -> {:error, "Cannot start by sleeping"}
-        {_, [{:sleep, _} | _]} -> {:error, "Cannot end with sleep"}
-        _ -> :ok
+        {[{:sleep, _any} | _any], _any} -> {:error, "Cannot start by sleeping"}
+        {_any, [{:sleep, _any} | _any]} -> {:error, "Cannot end with sleep"}
+        _any -> :ok
       end
     end
 
-    def check_valid_sleeps(actions, _, _, step) do
+    def check_valid_sleeps(actions, _any, _any, step) do
       problem =
         Enum.find(actions, fn
-          {:spawn, _} ->
+          {:spawn, _any} ->
             false
 
           {:sleep, t} ->
@@ -84,7 +84,7 @@ defmodule Hailstorm.ScenarioTest do
 
       case errors do
         [] -> :ok
-        _ -> {:error, errors}
+        _any -> {:error, errors}
       end
     end
 

@@ -11,7 +11,6 @@ defmodule HailstormWeb.Layouts do
   # and other static content.
   embed_templates "layouts/*"
 
-
   def app(assigns) do
     ~H"""
     <div>
@@ -21,6 +20,8 @@ defmodule HailstormWeb.Layouts do
         scope={assigns[:scope]}
         extra_commands={assigns[:extra_commands]}
       />
+
+      <HailstormWeb.NavComponents.top_navbar active={assigns[:site_menu_active]} />
 
       <.flash_group flash={@flash} />
 
@@ -38,8 +39,6 @@ defmodule HailstormWeb.Layouts do
     </div>
     """
   end
-
-
 
   @doc """
   Shows the flash group with standard titles and content.

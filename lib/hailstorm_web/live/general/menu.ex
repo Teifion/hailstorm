@@ -11,7 +11,7 @@ defmodule HailstormWeb.GeneralLive.Menu do
   @impl LiveView
   def render(assigns) do
     ~H"""
-    <Layouts.app flash={@flash}>
+    <Layouts.app flash={@flash} site_menu_active="home">
       <div class="menu-grid">
         <.menu_page_link
           icon="fa-list"

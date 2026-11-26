@@ -8,9 +8,7 @@ defmodule Hailstorm.Scenario.Supervisor do
   def start_link(module) do
     name = module.scenario().name
 
-    Supervisor.start_link(__MODULE__, module,
-      name: Scenario.System.via_scenario_name(name)
-    )
+    Supervisor.start_link(__MODULE__, module, name: Scenario.System.via_scenario_name(name))
   end
 
   @impl Supervisor

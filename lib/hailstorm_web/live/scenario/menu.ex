@@ -1,7 +1,7 @@
 defmodule HailstormWeb.ScenarioLive.Menu do
   @moduledoc false
-  alias Hailstorm.ScenarioNew
   alias Hailstorm.Scenario.System
+  alias Hailstorm.ScenarioNew
 
   use HailstormWeb, :live_view
 
@@ -22,10 +22,7 @@ defmodule HailstormWeb.ScenarioLive.Menu do
 
   @impl LiveView
   def handle_event("start-scenario", %{"scenario" => scenario_name}, socket) do
-    scenario = socket.assigns.available_scenarios
-    |> Enum.find(fn %{name: name} ->
-      name == scenario_name
-    end)
+    scenario = ScenarioNew.get_scenario(scenario_name)
 
     if scenario do
       ScenarioNew.start_scenario(scenario.module)
@@ -53,11 +50,19 @@ defmodule HailstormWeb.ScenarioLive.Menu do
   @impl LiveView
   def render(assigns) do
     ~H"""
-    <Layouts.app flash={@flash}>
+    <Layouts.app flash={@flash} site_menu_active={@site_menu_active}>
       <div class="mb-4">
         <h3 class="text-xl font-bold">Running scenarios</h3>
         <.table id="scenarios-table" rows={@running_scenarios} table_class="table-sm table-hover">
           <:col :let={scenario} label="Name">{scenario}</:col>
+          <:action :let={scenario}>
+            <a
+              class="btn btn-sm btn-info"
+              href={~p"/scenarios/show/#{scenario}"}
+            >
+              <Fontawesome.icon icon="eye" style="solid" /> Show
+            </a>
+          </:action>
         </.table>
       </div>
 
@@ -66,24 +71,30 @@ defmodule HailstormWeb.ScenarioLive.Menu do
         <.table id="scenarios-table" rows={@available_scenarios} table_class="table-sm table-hover">
           <:col :let={scenario} label="Name">{scenario.name}</:col>
           <:col :let={scenario} label="Status">
-            <span class="text-success" :if={Enum.member?(@running_scenarios, scenario.name)}><Fontawesome.icon icon="play" style="solid" /></span>
-            <span class="text-error" :if={not Enum.member?(@running_scenarios, scenario.name)}><Fontawesome.icon icon="square" style="solid" /></span>
+            <span :if={Enum.member?(@running_scenarios, scenario.name)} class="text-success"><Fontawesome.icon
+              icon="play"
+              style="solid"
+            /></span>
+            <span :if={not Enum.member?(@running_scenarios, scenario.name)} class="text-error"><Fontawesome.icon
+              icon="square"
+              style="solid"
+            /></span>
           </:col>
           <:action :let={scenario}>
             <span
+              :if={Enum.member?(@running_scenarios, scenario.name)}
               class="btn btn-sm btn-error"
               phx-click="stop-scenario"
               phx-value-scenario={scenario.name}
-              :if={Enum.member?(@running_scenarios, scenario.name)}
             >
               <Fontawesome.icon icon="square" style="solid" /> Stop scenario
             </span>
 
             <span
+              :if={not Enum.member?(@running_scenarios, scenario.name)}
               class="btn btn-sm btn-success"
               phx-click="start-scenario"
               phx-value-scenario={scenario.name}
-              :if={not Enum.member?(@running_scenarios, scenario.name)}
             >
               <Fontawesome.icon icon="play" style="regular" /> Start scenario
             </span>

@@ -76,6 +76,16 @@ defmodule HailstormWeb do
     end
   end
 
+  def component do
+    quote do
+      use Phoenix.Component
+      alias Phoenix.LiveView.JS
+      alias Phoenix.LiveView.Socket
+
+      unquote(verified_routes())
+    end
+  end
+
   def html do
     quote do
       use Phoenix.Component

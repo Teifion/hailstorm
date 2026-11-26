@@ -5,6 +5,7 @@ defmodule Hailstorm.ScenarioNew do
   A scenario holds all the information related to executing itself, typically building
   behaviour through workers and their configuration.
   """
+  alias Hailstorm.Scenario.System
   alias Hailstorm.ScenarioNew
 
   @callback scenario :: ScenarioNew
@@ -49,6 +50,13 @@ defmodule Hailstorm.ScenarioNew do
     end)
   end
 
+  def get_scenario(scenario_name) do
+    list_scenarios()
+    |> Enum.find(fn %{name: name} ->
+      name == scenario_name
+    end)
+  end
+
   def start_scenario(scenario_module) do
     result =
       DynamicSupervisor.start_child(
@@ -70,4 +78,13 @@ defmodule Hailstorm.ScenarioNew do
   end
 
   defdelegate stop_scenario(name), to: Hailstorm.Scenario.System
+
+  def count_workers(name) do
+    name
+    |> System.via_worker_sup_name()
+    |> DynamicSupervisor.count_children()
+    |> Map.get(:workers)
+  catch
+    :error, {:noproc, _} -> 0
+  end
 end
