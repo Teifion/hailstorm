@@ -37,7 +37,7 @@ defmodule HailstormWeb.LiveComponents.CommandPalette do
   def update(assigns, %Socket{} = socket) do
     extra_commands = parse_extra_commands(assigns[:extra_commands] || [])
 
-    all_commands = (extra_commands ++ @command_objects)
+    all_commands = extra_commands ++ @command_objects
 
     socket
     |> assign(assigns)

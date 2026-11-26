@@ -5,29 +5,24 @@ defmodule Hailstorm.Workers.IdleWorker do
 
   use Hailstorm.Worker
 
-  @impl Worker
   def name, do: "Idle worker"
 
-  @impl GenServer
   def handle_info(msg, state) do
-    IO.puts ""
-    IO.inspect {msg, state}, label: "#{__MODULE__}:#{__ENV__.line}"
-    IO.puts ""
+    IO.puts("")
+    IO.inspect(msg, label: "#{__MODULE__}:#{__ENV__.line}")
+    IO.inspect(state)
+    IO.puts("")
 
-    (state + 1)
-    |> noreply()
+    {:ok, state}
   end
 
-  def start_link(init_args) do
-    # you may want to register your server with `name: __MODULE__`
-    # as a third argument to `start_link`
-    GenServer.start_link(__MODULE__, [init_args])
-  end
+  def handle_frame({:text, msg}, state) do
+    parsed = Jason.decode!(msg)
 
-  @impl GenServer
-  def init(_args) do
-    :timer.send_interval(1000, :inc)
+    IO.puts("")
+    IO.inspect(parsed, label: "#{__MODULE__}:#{__ENV__.line}")
+    IO.puts("")
 
-    {:ok, 0}
+    {:ok, state}
   end
 end
