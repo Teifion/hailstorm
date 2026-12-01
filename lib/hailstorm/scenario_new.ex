@@ -22,10 +22,60 @@ defmodule Hailstorm.ScenarioNew do
 
       alias Hailstorm.ScenarioNew
       alias Hailstorm.Worker
+      alias Phoenix.PubSub
 
       use GenServer
 
       def noreply(socket), do: {:noreply, socket}
+
+      def handle_call(:logs, _from, state) do
+        {:reply, state.logs, state}
+      end
+
+      def handle_cast({:log, message}, state) do
+        new_logs = [{state.log_counter, message} | state.logs]
+        new_state = %{state | logs: new_logs, log_counter: state.log_counter + 1}
+
+        PubSub.broadcast(Hailstorm.PubSub, state.topic, %{
+          event: :log,
+          message: message,
+          id: state.log_counter
+        })
+
+        new_state
+        |> noreply()
+      end
+
+      # We expect to be adding more cast handlers in as we extend the scenario
+      # functionality
+      # def handle_cast(msg, state) do
+      #   IO.puts "handle_cast"
+      #   IO.inspect msg, label: "#{__MODULE__}:#{__ENV__.line}"
+      #   IO.puts ""
+      #   {:noreply, state}
+      # end
+
+      def init([scenario_data]) do
+        System.register_scenario(scenario_data.name)
+
+        state = %{
+          logs: [],
+          log_counter: 0,
+          topic: ScenarioNew.topic_name(scenario_data.name)
+        }
+
+        {:ok, initial_state(state, scenario_data)}
+      end
+
+      def start_link(init_args) do
+        # you may want to register your server with `name: __MODULE__`
+        # as a third argument to `start_link`
+        GenServer.start_link(__MODULE__, [init_args])
+      end
+
+      def initial_state(state, _args), do: state
+
+      defoverridable initial_state: 2
     end
   end
 
@@ -87,4 +137,12 @@ defmodule Hailstorm.ScenarioNew do
   catch
     :error, {:noproc, _} -> 0
   end
+
+  def get_logs(name) do
+    name
+    |> System.via_scenario_name()
+    |> GenServer.call(:logs)
+  end
+
+  def topic_name(scenario_name), do: "scenario:#{scenario_name}"
 end

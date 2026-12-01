@@ -38,10 +38,6 @@ npm-debug.log
 # files holding user data for testing
 *.jsonl
 
-*.sqlite
-*.sqlite-shm
-*.sqlite-wal
-
 # Other
 /assets/static/images/landing/*
 /assets/static/images/logo/*

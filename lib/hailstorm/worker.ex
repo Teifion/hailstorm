@@ -58,12 +58,14 @@ defmodule Hailstorm.Worker do
         Logger.info("connected")
         Hailstorm.Scenario.System.register_worker(state.scenario_name, state.user_id)
         :telemetry.execute([:hailstorm, :worker_count], %{count: 1})
-        {:ok, %{state | status: :running}}
+
+        %{state | status: :running}
+        |> handle_connected()
       end
 
       def handle_disconnect(connection_status_map, state) do
         IO.puts("")
-        IO.inspect("DISC", label: "#{__MODULE__}:#{__ENV__.line}")
+        IO.inspect("DISCONNECT", label: "#{__MODULE__}:#{__ENV__.line}")
         IO.puts("")
 
         cond do
@@ -149,7 +151,9 @@ defmodule Hailstorm.Worker do
 
       def handle_frame(_any, state), do: {:ok, state}
 
-      defoverridable init_state: 1, handle_frame: 2
+      def handle_connected(state), do: {:ok, state}
+
+      defoverridable init_state: 1, handle_frame: 2, handle_connected: 1
     end
   end
 
@@ -178,5 +182,13 @@ defmodule Hailstorm.Worker do
     scenario_name
     |> System.via_worker_sup_name()
     |> DynamicSupervisor.start_child(spec)
+  end
+
+  def log(%{scenario_name: scenario_name} = _state, message) do
+    IO.puts("--- LOG ---")
+
+    scenario_name
+    |> System.via_scenario_name()
+    |> GenServer.cast({:log, message})
   end
 end

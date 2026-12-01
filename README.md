@@ -9,6 +9,8 @@ mise install
 mix phx.server
 ```
 
-
-
+- Navigate to http://localhost:4005
+- Click "Scenarios"
+- Start a scenario of your choice
+- Optionally show details of the scenario
 

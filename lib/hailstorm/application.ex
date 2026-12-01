@@ -12,9 +12,6 @@ defmodule Hailstorm.Application do
     children = [
       Hailstorm.PromEx,
       HailstormWeb.Telemetry,
-      {Hailstorm.Repo,
-       [database: Application.get_env(:hailstorm, Hailstorm.Repo)[:sqlite_file], pool_size: 10]},
-      Hailstorm.DataSource,
       {Phoenix.PubSub, name: Hailstorm.PubSub},
       {Task.Supervisor, name: Hailstorm.TaskSupervisor},
       Hailstorm.Scenario.System,

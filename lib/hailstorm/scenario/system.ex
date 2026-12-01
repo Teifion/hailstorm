@@ -25,10 +25,18 @@ defmodule Hailstorm.Scenario.System do
   end
 
   def via_scenario_name(scenario_name) do
-    {:via, Registry, {ScenarioRegistry, scenario_name, scenario_name}}
+    {:via, Registry, {ScenarioRegistry, {:scenario, scenario_name}, scenario_name}}
+  end
+
+  def via_scenario_supervisor_name(scenario_name) do
+    {:via, Registry, {ScenarioRegistry, {:scenario_supervisor, scenario_name}, scenario_name}}
   end
 
   def via_worker_sup_name(scenario_name), do: via_scenario_name({:supervisor, scenario_name})
+
+  def register_scenario_supervisor(scenario_name) do
+    Registry.register(ScenarioRegistry, {:scenario_supervisor, scenario_name}, nil)
+  end
 
   def register_scenario(scenario_name) do
     Registry.register(ScenarioRegistry, {:scenario, scenario_name}, nil)
@@ -54,7 +62,7 @@ defmodule Hailstorm.Scenario.System do
   end
 
   def stop_scenario(scenario_name) do
-    case Registry.lookup(ScenarioRegistry, {:scenario, scenario_name}) do
+    case Registry.lookup(ScenarioRegistry, {:scenario_supervisor, scenario_name}) do
       [] ->
         nil
 

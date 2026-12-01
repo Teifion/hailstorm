@@ -6,6 +6,7 @@
 
   <h3 class="font-bold text-xl">Logs</h3>
   <.table id="logs-table" rows={@streams.logs} table_class="table-sm table-hover">
+    <:col :let={{_id, log}} label="">{log.id}</:col>
     <:col :let={{_id, log}} label="">{log.value}</:col>
   </.table>
 
