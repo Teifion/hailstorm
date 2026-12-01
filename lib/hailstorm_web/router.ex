@@ -14,6 +14,10 @@ defmodule HailstormWeb.Router do
     plug :accepts, ["json"]
   end
 
+  pipeline :check do
+    plug Hailstorm.Plugs.CheckPlug
+  end
+
   scope "/", HailstormWeb.GeneralLive do
     pipe_through([:browser])
 
@@ -22,11 +26,12 @@ defmodule HailstormWeb.Router do
         {Hailstorm.Plugs.DefaultsPlug, {:set, %{site_menu_active: "scenarios"}}}
       ] do
       live "/", Menu, :menu
+      live "/setup", Setup, :setup
     end
   end
 
   scope "/scenarios", HailstormWeb.ScenarioLive do
-    pipe_through([:browser])
+    pipe_through([:browser, :check])
 
     live_session :scenario_menu,
       on_mount: [

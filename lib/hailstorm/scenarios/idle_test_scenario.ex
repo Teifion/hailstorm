@@ -18,26 +18,17 @@ defmodule Hailstorm.Scenarios.IdleTestScenario do
   # Hailstorm.Worker.start_worker("Idle test", Hailstorm.Workers.IdleWorker)
   @impl GenServer
   def handle_info(:create_worker, state) do
-    x = Worker.start_worker(scenario().name, IdleWorker)
+    Worker.start_worker(scenario().name, IdleWorker)
 
-    IO.puts("")
-    IO.inspect(x, label: "#{__MODULE__}:#{__ENV__.line}")
-    IO.puts("")
+    IO.puts("--- Worker created --")
 
     state
     |> noreply()
   end
 
-  def start_link(init_args) do
-    # you may want to register your server with `name: __MODULE__`
-    # as a third argument to `start_link`
-    GenServer.start_link(__MODULE__, [init_args])
-  end
-
-  @impl GenServer
-  def init(_args) do
+  def initial_state(state, _args) do
     :timer.send_after(1000, :create_worker)
 
-    {:ok, %{}}
+    state
   end
 end

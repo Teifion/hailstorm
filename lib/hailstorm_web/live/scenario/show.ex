@@ -1,16 +1,26 @@
 defmodule HailstormWeb.ScenarioLive.Show do
   @moduledoc false
   alias Hailstorm.ScenarioNew
+  alias Phoenix.PubSub
 
   use HailstormWeb, :live_view
 
   @impl LiveView
   def mount(%{"scenario_name" => scenario_name}, _session, %Socket{} = socket) do
+    PubSub.subscribe(Hailstorm.PubSub, ScenarioNew.topic_name(scenario_name))
+
     socket
     |> assign(scenario_name: scenario_name)
     |> get_scenario_data()
     |> get_scenario_live_data()
     |> ok()
+  end
+
+  @impl LiveView
+  def handle_info(%{event: :log, message: message, id: id}, socket) do
+    socket
+    |> stream_insert(:logs, %{id: id, value: message}, at: 0)
+    |> noreply()
   end
 
   defp get_scenario_data(%Socket{assigns: %{scenario_name: scenario_name}} = socket) do
@@ -23,7 +33,11 @@ defmodule HailstormWeb.ScenarioLive.Show do
   defp get_scenario_live_data(%Socket{assigns: %{scenario_name: scenario_name}} = socket) do
     worker_count = ScenarioNew.count_workers(scenario_name)
 
-    logs = [%{id: 2, value: "Test 2"}, %{id: 1, value: "Test 1"}]
+    # Get the latest 500 logs and stream them out
+    logs =
+      ScenarioNew.get_logs(scenario_name)
+      |> Enum.map(fn {id, msg} -> %{id: id, value: msg} end)
+      |> Enum.take(500)
 
     socket
     |> assign(worker_count: worker_count)
