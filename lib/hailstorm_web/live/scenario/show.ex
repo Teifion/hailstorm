@@ -1,5 +1,6 @@
 defmodule HailstormWeb.ScenarioLive.Show do
   @moduledoc false
+  alias Hailstorm.Scenario.System
   alias Hailstorm.ScenarioNew
   alias Phoenix.PubSub
 
@@ -39,8 +40,15 @@ defmodule HailstormWeb.ScenarioLive.Show do
       |> Enum.map(fn {id, msg} -> %{id: id, value: msg} end)
       |> Enum.take(500)
 
+    workers =
+      scenario_name
+      |> System.list_workers()
+      |> Enum.map(fn worker_pid ->
+        :sys.get_state(worker_pid)
+      end)
+
     socket
-    |> assign(worker_count: worker_count)
+    |> assign(worker_count: worker_count, workers: workers)
     |> stream(:logs, logs)
   end
 end

@@ -1,14 +1,30 @@
 <Layouts.app flash={@flash} site_menu_active={@site_menu_active}>
   <h3 class="font-bold text-xl">{@scenario_name} detail page</h3>
-  Worker count: {@worker_count}
 
-  <br /><br />
+  <div class="mt-4">
+    <h3 class="font-bold text-xl">Workers ({@worker_count})</h3>
+    <.table id="workers-table" rows={@workers} table_class="table-sm table-hover">
+      <:col :let={worker} label="User ID">{worker.user_id}</:col>
+      <:col :let={worker} label="Status">
+        <%= if worker.status == :running do %>
+          <Fontawesome.icon icon="play" style="solid" class="text-success" />
+        <% else %>
+          <Fontawesome.icon icon="square" style="solid" class="text-error" />
+          {worker.status}
+        <% end %>
+      </:col>
+      <:col :let={worker} label="Port">{worker.port}</:col>
+      <:col :let={worker} label="Node">{worker.node}</:col>
+    </.table>
+  </div>
 
-  <h3 class="font-bold text-xl">Logs</h3>
-  <.table id="logs-table" rows={@streams.logs} table_class="table-sm table-hover">
-    <:col :let={{_id, log}} label="">{log.id}</:col>
-    <:col :let={{_id, log}} label="">{log.value}</:col>
-  </.table>
+  <div class="mt-4">
+    <h3 class="font-bold text-xl">Logs</h3>
+    <.table id="logs-table" rows={@streams.logs} table_class="table-sm table-hover">
+      <:col :let={{_id, log}} label="">{log.id}</:col>
+      <:col :let={{_id, log}} label="">{log.value}</:col>
+    </.table>
+  </div>
 
   <.back navigate={~p"/scenarios"}>Back</.back>
 </Layouts.app>

@@ -8,7 +8,7 @@ defmodule Hailstorm.Workers.IdleWorker do
   def name, do: "Idle worker"
 
   def handle_info(:do_log, state) do
-    Worker.log(state, "Message goes here #{:rand.uniform(1_000_000)}")
+    # Worker.log(state, "Message goes here #{:rand.uniform(1_000_000)}")
 
     {:ok, state}
   end
