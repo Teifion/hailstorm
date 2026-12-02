@@ -38,12 +38,13 @@ defmodule Hailstorm.Worker do
         ]
 
         state =
-          %{
-            scenario_name: arg[:scenario_name],
+          arg
+          |> Map.new()
+          |> Map.merge(%{
             user_id: user_id,
             status: :connecting,
             retry_conn_count: 0
-          }
+          })
           |> Map.merge(init_state(arg))
 
         cfg = Application.get_env(:hailstorm, :tachyon)

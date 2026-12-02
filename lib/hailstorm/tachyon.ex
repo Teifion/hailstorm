@@ -3,8 +3,8 @@ defmodule Hailstorm.Tachyon do
   Functions related to Tachyon connections
   """
 
-  def server_url(path) do
-    "http://localhost:4000/hailstorm/#{path}"
+  def server_url(path, port \\ 4000) do
+    "http://localhost:#{port}/hailstorm/#{path}"
   end
 
   # Hailstorm.Tachyon.get_user()

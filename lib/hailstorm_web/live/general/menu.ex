@@ -19,6 +19,13 @@ defmodule HailstormWeb.GeneralLive.Menu do
         >
           Scenarios
         </.menu_page_link>
+
+        <.menu_page_link
+          icon="fa-circle-nodes"
+          url={~p"/cluster"}
+        >
+          Cluster
+        </.menu_page_link>
       </div>
     </Layouts.app>
     """

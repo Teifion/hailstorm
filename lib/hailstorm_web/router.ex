@@ -30,10 +30,21 @@ defmodule HailstormWeb.Router do
     end
   end
 
+  scope "/cluster", HailstormWeb.ClusterLive do
+    pipe_through([:browser, :check])
+
+    live_session :cluster,
+      on_mount: [
+        {Hailstorm.Plugs.DefaultsPlug, {:set, %{site_menu_active: "cluster"}}}
+      ] do
+      live "/", Menu, :menu
+    end
+  end
+
   scope "/scenarios", HailstormWeb.ScenarioLive do
     pipe_through([:browser, :check])
 
-    live_session :scenario_menu,
+    live_session :scenario,
       on_mount: [
         {Hailstorm.Plugs.DefaultsPlug, {:set, %{site_menu_active: "scenarios"}}}
       ] do
