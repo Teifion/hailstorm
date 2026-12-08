@@ -1,8 +1,10 @@
 defmodule Hailstorm.Scenario.System do
   @moduledoc false
 
+  alias Hailstorm.ScenarioNew
   alias Hailstorm.ScenarioRegistry
   alias Hailstorm.TachyonWorker
+  alias Phoenix.PubSub
 
   use Supervisor
 
@@ -47,6 +49,9 @@ defmodule Hailstorm.Scenario.System do
   end
 
   def register_worker(scenario_name, user_id, _pid \\ self()) do
+    topic = ScenarioNew.meta_topic_name(scenario_name)
+    PubSub.broadcast(Hailstorm.PubSub, topic, %{event: :new_worker, user_id: user_id})
+
     Registry.register(ScenarioRegistry, {:worker, user_id}, {:worker, scenario_name})
   end
 
@@ -86,8 +91,8 @@ defmodule Hailstorm.Scenario.System do
 
   def scenario_pid(scenario_name) do
     case Registry.lookup(ScenarioRegistry, scenario_name) do
-      [{pid, _}] -> pid
-      _ -> nil
+      [{pid, _any}] -> pid
+      _any -> nil
     end
   end
 
@@ -99,7 +104,7 @@ defmodule Hailstorm.Scenario.System do
       # the registry may not be started yet, and then you get ArgumentError
       []
 
-    :error, {:noproc, _} ->
+    :error, {:noproc, _any} ->
       # same
       []
   end

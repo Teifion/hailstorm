@@ -19,6 +19,13 @@ defmodule Hailstorm.Worker do
       alias Hailstorm.Tachyon
       alias Hailstorm.Worker
 
+      import Hailstorm.Worker,
+        only: [
+          log: 2,
+          cast_scenario: 2,
+          send_after_jitter: 1
+        ]
+
       use WebSockex
 
       require Logger
@@ -43,6 +50,8 @@ defmodule Hailstorm.Worker do
           |> Map.merge(%{
             user_id: user_id,
             status: :connecting,
+            type: name(),
+            status_label: nil,
             retry_conn_count: 0
           })
           |> Map.merge(init_state(arg))
@@ -65,35 +74,34 @@ defmodule Hailstorm.Worker do
       end
 
       def handle_disconnect(connection_status_map, state) do
-        IO.puts("")
-        IO.inspect("DISCONNECT", label: "#{__MODULE__}:#{__ENV__.line}")
-        IO.puts("")
-
         cond do
           state.status == :closing ->
             {:ok, state}
 
           state.status == :connecting && Map.get(connection_status_map.reason, :code) == 401 &&
               state.retry_conn_count == 0 ->
-            new_user = DataSource.refresh_user(state.user)
+            # Need to retrieve the user information and retry the connection
+            raise "not implemented"
+            # new_user = DataSource.refresh_user(state.user)
 
-            state =
-              state
-              |> Map.replace!(:user, new_user)
-              |> Map.update!(:retry_conn_count, &(&1 + 1))
+            # state =
+            #   state
+            #   |> Map.replace!(:user, new_user)
+            #   |> Map.update!(:retry_conn_count, &(&1 + 1))
 
-            new_conn =
-              Map.update!(connection_status_map.conn, :extra_headers, fn hdrs ->
-                Enum.map(hdrs, fn
-                  {"authorization", _any} ->
-                    {"authorization", "Bearer #{new_user.access_token}"}
+            # new_conn =
+            #   Map.update!(connection_status_map.conn, :extra_headers, fn hdrs ->
+            #     Enum.map(hdrs, fn
+            #       {"authorization", _any} ->
+            #         {"authorization", "Bearer #{new_user.access_token}"}
 
-                  h ->
-                    h
-                end)
-              end)
+            #       h ->
+            #         h
+            #     end)
+            #   end)
 
-            {:reconnect, new_conn, state}
+            # {:reconnect, new_conn, state}
+            {:ok, state}
 
           true ->
             Logger.warning(
@@ -112,29 +120,17 @@ defmodule Hailstorm.Worker do
       def handle_pong(_ping_frame, state), do: {:ok, state}
 
       def handle_cast(:shutdown, state) do
-        IO.puts("")
-        IO.inspect("CAST shutdown", label: "#{__MODULE__}:#{__ENV__.line}")
-        IO.puts("")
-
         msg = Worker.request("system/disconnect") |> Jason.encode!()
         WebSockex.cast(self(), :do_shutdown)
         {:reply, {:text, msg}, state}
       end
 
       def handle_cast(:do_shutdown, state) do
-        IO.puts("")
-        IO.inspect("CAST do_shutdown", label: "#{__MODULE__}:#{__ENV__.line}")
-        IO.puts("")
-
         Logger.info("shutting down")
         {:close, %{state | status: :closing}}
       end
 
       def terminate(reason, _state) do
-        IO.puts("")
-        IO.inspect("TERMINATE", label: "#{__MODULE__}:#{__ENV__.line}")
-        IO.puts("")
-
         Logger.info("terminating connection because #{inspect(reason)}")
 
         case reason do
@@ -164,11 +160,8 @@ defmodule Hailstorm.Worker do
     do: %{commandId: cmd_id, messageId: to_string(UUID.generate(version: 7)), type: "request"}
 
   def request(cmd_id, data) do
-    IO.puts("")
-    IO.inspect("REQUEST with data", label: "#{__MODULE__}:#{__ENV__.line}")
-    IO.puts("")
-
-    request(cmd_id)
+    cmd_id
+    |> request()
     |> Map.put(:data, data)
   end
 
@@ -185,11 +178,23 @@ defmodule Hailstorm.Worker do
     |> DynamicSupervisor.start_child(spec)
   end
 
-  def log(%{scenario_name: scenario_name} = _state, message) do
-    IO.puts("--- LOG ---")
-
+  def log(%{scenario_name: scenario_name, user_id: user_id} = state, message) do
     scenario_name
     |> System.via_scenario_name()
-    |> GenServer.cast({:log, message})
+    |> GenServer.cast({:log, %{message: message, user_id: user_id}})
+
+    state
+  end
+
+  def cast_scenario(%{scenario_name: scenario_name, user_id: user_id} = state, message) do
+    scenario_name
+    |> System.via_scenario_name()
+    |> GenServer.cast({:worker_message, user_id, message})
+
+    state
+  end
+
+  def send_after_jitter(msg, base \\ 1000, max_jitter \\ 4000) do
+    :timer.send_after(base + :rand.uniform(max_jitter), msg)
   end
 end

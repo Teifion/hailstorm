@@ -4,6 +4,20 @@ defmodule Hailstorm.ScenarioNew do
 
   A scenario holds all the information related to executing itself, typically building
   behaviour through workers and their configuration.
+
+  ### Overrides
+
+  `initial_state/2` to alter the state at startup:
+    - accept_logs: set to false to disable receipt of logs
+
+    initial_state(default_state, keyword_args)
+
+
+  `handle_worker_message/3` to handle receipt of messages from workers within the
+  scenario.
+
+    handle_worker_message(message, worker_user_id, scenario_state)
+
   """
   alias Hailstorm.Scenario.System
   alias Hailstorm.ScenarioNew
@@ -32,33 +46,44 @@ defmodule Hailstorm.ScenarioNew do
         {:reply, state.logs, state}
       end
 
-      def handle_cast({:log, message}, state) do
-        new_logs = [{state.log_counter, message} | state.logs]
-        new_state = %{state | logs: new_logs, log_counter: state.log_counter + 1}
-
-        PubSub.broadcast(Hailstorm.PubSub, state.topic, %{
-          event: :log,
-          message: message,
-          id: state.log_counter
-        })
-
-        new_state
+      def handle_cast({:log, %{message: _message, user_id: _user_id} = log}, state) do
+        state
+        |> add_log(log)
         |> noreply()
       end
 
-      # We expect to be adding more cast handlers in as we extend the scenario
-      # functionality
-      # def handle_cast(msg, state) do
-      #   IO.puts "handle_cast"
-      #   IO.inspect msg, label: "#{__MODULE__}:#{__ENV__.line}"
-      #   IO.puts ""
-      #   {:noreply, state}
-      # end
+      def handle_cast({:worker_message, user_id, message}, state) do
+        handle_worker_message(message, user_id, state)
+      end
+
+      defp add_log(%{accept_logs: true} = state, log) when is_map(log) do
+        new_logs = [{state.log_counter, log} | state.logs]
+
+        PubSub.broadcast(Hailstorm.PubSub, state.topic, %{
+          event: :log,
+          log: log,
+          id: state.log_counter
+        })
+
+        %{state | logs: new_logs, log_counter: state.log_counter + 1}
+      end
+
+      # If we pass in just a string to this then it's the scenario itself logging
+      defp add_log(%{accept_logs: true} = state, message) do
+        add_log(state, %{
+          message: message,
+          user_id: nil
+        })
+      end
+
+      # If we're not accepting logs then don't do anything
+      defp add_log(state, _log), do: state
 
       def init([scenario_data]) do
         System.register_scenario(scenario_data.name)
 
         state = %{
+          accept_logs: true,
           logs: [],
           log_counter: 0,
           topic: ScenarioNew.topic_name(scenario_data.name)
@@ -74,8 +99,9 @@ defmodule Hailstorm.ScenarioNew do
       end
 
       def initial_state(state, _args), do: state
+      def handle_worker_message(_message, _user_id, state), do: {:noreply, state}
 
-      defoverridable initial_state: 2
+      defoverridable initial_state: 2, handle_worker_message: 3
     end
   end
 
@@ -86,14 +112,18 @@ defmodule Hailstorm.ScenarioNew do
     |> Enum.filter(fn m ->
       Code.ensure_loaded(m)
 
-      scenario_macro? =
-        case m.__info__(:attributes)[:behaviour] do
-          [] -> false
-          nil -> false
-          b -> Enum.member?(b, Hailstorm.ScenarioNew)
-        end
+      # If a module is renamed then the live-reload will
+      # choke on this part saying the module is not available
+      if Code.loaded?(m) do
+        scenario_macro? =
+          case m.__info__(:attributes)[:behaviour] do
+            [] -> false
+            nil -> false
+            b -> Enum.member?(b, Hailstorm.ScenarioNew)
+          end
 
-      scenario_macro? and function_exported?(m, :scenario, 0)
+        scenario_macro? and function_exported?(m, :scenario, 0)
+      end
     end)
     |> Enum.map(fn module ->
       module.scenario()
@@ -135,14 +165,19 @@ defmodule Hailstorm.ScenarioNew do
     |> DynamicSupervisor.count_children()
     |> Map.get(:workers)
   catch
-    :error, {:noproc, _} -> 0
+    :error, {:noproc, _any} -> 0
+    :exit, _reason -> 0
   end
 
   def get_logs(name) do
     name
     |> System.via_scenario_name()
     |> GenServer.call(:logs)
+  catch
+    :error, {:noproc, _any} -> []
+    :exit, _reason -> []
   end
 
   def topic_name(scenario_name), do: "scenario:#{scenario_name}"
+  def meta_topic_name(scenario_name), do: "scenario-meta:#{scenario_name}"
 end

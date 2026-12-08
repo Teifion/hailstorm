@@ -21,16 +21,22 @@ defmodule HailstormWeb.ScenarioLive.Menu do
   end
 
   @impl LiveView
-  def handle_event("start-scenario", %{"scenario" => scenario_name}, socket) do
+  def handle_event("start-scenario", %{"scenario" => scenario_name} = params, socket) do
     scenario = ScenarioNew.get_scenario(scenario_name)
 
     if scenario do
       ScenarioNew.start_scenario(scenario.module)
 
-      socket
-      |> put_flash(:info, "Scenario started")
-      |> get_scenario_data()
-      |> noreply()
+      if params["action"] == "redirect" do
+        socket
+        |> push_navigate(to: ~p"/scenarios/show/#{scenario_name}")
+        |> noreply()
+      else
+        socket
+        |> put_flash(:info, "Scenario started")
+        |> get_scenario_data()
+        |> noreply()
+      end
     else
       socket
       |> put_flash(:error, "Unable to find scenario")
@@ -97,6 +103,17 @@ defmodule HailstormWeb.ScenarioLive.Menu do
               phx-value-scenario={scenario.name}
             >
               <Fontawesome.icon icon="play" style="regular" /> Start scenario
+            </span>
+
+            <span
+              :if={not Enum.member?(@running_scenarios, scenario.name)}
+              class="btn btn-sm btn-info ml-4"
+              phx-click="start-scenario"
+              phx-value-scenario={scenario.name}
+              phx-value-action="redirect"
+            >
+              <Fontawesome.icon icon="play" style="regular" />
+              <Fontawesome.icon icon="arrow-right" style="regular" /> Start and show
             </span>
           </:action>
         </.table>

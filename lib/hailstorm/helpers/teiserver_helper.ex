@@ -1,10 +1,14 @@
 defmodule Hailstorm.Helpers.TeiserverHelper do
+  @moduledoc """
+  A set of functions for interacting with Teiserver
+  """
+
   alias Hailstorm.Tachyon
 
   @doc """
   List all the nodes in the cluster
   """
-  def list_nodes() do
+  def list_nodes do
     url = Tachyon.server_url("cluster")
     resp = Req.get!(url)
 

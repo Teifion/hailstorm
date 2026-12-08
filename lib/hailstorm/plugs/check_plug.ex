@@ -37,7 +37,7 @@ defmodule Hailstorm.Plugs.CheckPlug do
     end
   end
 
-  defp check?() do
+  defp check? do
     url = Tachyon.server_url("check")
     resp = Req.get!(url)
 
