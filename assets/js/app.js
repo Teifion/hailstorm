@@ -6,6 +6,7 @@ import {LiveSocket} from "phoenix_live_view"
 // import {hooks as colocatedHooks} from "phoenix-colocated/hailstorm"
 import topbar from "../vendor/topbar"
 import CommandPalette from "./hooks/command_palette"
+import AutoCloseToast from "./hooks/auto_close_toast"
 
 const csrfToken = document.querySelector("meta[name='csrf-token']").getAttribute("content")
 const liveSocket = new LiveSocket("/live", Socket, {
@@ -15,6 +16,7 @@ const liveSocket = new LiveSocket("/live", Socket, {
     // your other hooks...
     // e.g. SomeCustomHook,
     CommandPalette,
+    AutoCloseToast,
   }
 })
 
