@@ -1,7 +1,7 @@
 defmodule HailstormWeb.ScenarioLive.Menu do
   @moduledoc false
+  alias Hailstorm.Scenario
   alias Hailstorm.Scenario.System
-  alias Hailstorm.ScenarioNew
 
   use HailstormWeb, :live_view
 
@@ -14,7 +14,7 @@ defmodule HailstormWeb.ScenarioLive.Menu do
 
   defp get_scenario_data(socket) do
     running_scenarios = System.list_running_scenarios()
-    available_scenarios = ScenarioNew.list_scenarios()
+    available_scenarios = Scenario.list_scenarios()
 
     socket
     |> assign(running_scenarios: running_scenarios, available_scenarios: available_scenarios)
@@ -22,10 +22,10 @@ defmodule HailstormWeb.ScenarioLive.Menu do
 
   @impl LiveView
   def handle_event("start-scenario", %{"scenario" => scenario_name} = params, socket) do
-    scenario = ScenarioNew.get_scenario(scenario_name)
+    scenario = Scenario.get_scenario(scenario_name)
 
     if scenario do
-      ScenarioNew.start_scenario(scenario.module)
+      Scenario.start_scenario(scenario.module)
 
       if params["action"] == "redirect" do
         socket
@@ -45,7 +45,7 @@ defmodule HailstormWeb.ScenarioLive.Menu do
   end
 
   def handle_event("stop-scenario", %{"scenario" => scenario_name}, socket) do
-    ScenarioNew.stop_scenario(scenario_name)
+    Scenario.stop_scenario(scenario_name)
 
     socket
     |> put_flash(:info, "Scenario stopped")

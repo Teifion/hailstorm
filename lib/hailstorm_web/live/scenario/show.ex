@@ -1,8 +1,8 @@
 defmodule HailstormWeb.ScenarioLive.Show do
   @moduledoc false
   alias Hailstorm.Helpers.TeiserverHelper
+  alias Hailstorm.Scenario
   alias Hailstorm.Scenario.System
-  alias Hailstorm.ScenarioNew
   alias HailstormWeb.Endpoint
   alias Phoenix.CodeReloader
   alias Phoenix.PubSub
@@ -11,8 +11,8 @@ defmodule HailstormWeb.ScenarioLive.Show do
 
   @impl LiveView
   def mount(%{"scenario_name" => scenario_name}, _session, %Socket{} = socket) do
-    :ok = PubSub.subscribe(Hailstorm.PubSub, ScenarioNew.topic_name(scenario_name))
-    :ok = PubSub.subscribe(Hailstorm.PubSub, ScenarioNew.meta_topic_name(scenario_name))
+    :ok = PubSub.subscribe(Hailstorm.PubSub, Scenario.topic_name(scenario_name))
+    :ok = PubSub.subscribe(Hailstorm.PubSub, Scenario.meta_topic_name(scenario_name))
     :timer.send_interval(5_000, :refresh_live_data)
 
     socket
@@ -44,7 +44,7 @@ defmodule HailstormWeb.ScenarioLive.Show do
   @impl LiveView
   def handle_event("stop-scenario", _params, socket) do
     %Socket{assigns: %{scenario_name: scenario_name}} = socket
-    ScenarioNew.stop_scenario(scenario_name)
+    Scenario.stop_scenario(scenario_name)
 
     socket
     |> put_flash(:info, "Scenario stopped")
@@ -63,10 +63,10 @@ defmodule HailstormWeb.ScenarioLive.Show do
     end)
 
     %Socket{assigns: %{scenario_name: scenario_name}} = socket
-    ScenarioNew.stop_scenario(scenario_name)
+    Scenario.stop_scenario(scenario_name)
 
-    scenario = ScenarioNew.get_scenario(scenario_name)
-    ScenarioNew.start_scenario(scenario.module)
+    scenario = Scenario.get_scenario(scenario_name)
+    Scenario.start_scenario(scenario.module)
 
     socket
     |> put_flash(:info, "Scenario restarted, nodes refreshed")
@@ -75,18 +75,18 @@ defmodule HailstormWeb.ScenarioLive.Show do
   end
 
   defp get_scenario_data(%Socket{assigns: %{scenario_name: scenario_name}} = socket) do
-    scenario = ScenarioNew.get_scenario(scenario_name)
+    scenario = Scenario.get_scenario(scenario_name)
 
     socket
     |> assign(scenario: scenario)
   end
 
   defp get_scenario_live_data(%Socket{assigns: %{scenario_name: scenario_name}} = socket) do
-    worker_count = ScenarioNew.count_workers(scenario_name)
+    worker_count = Scenario.count_workers(scenario_name)
 
     # Get the latest 500 logs and stream them out
     logs =
-      ScenarioNew.get_logs(scenario_name)
+      Scenario.get_logs(scenario_name)
       |> Enum.map(fn {id, log} -> %{id: id, message: log.message, user_id: log.user_id} end)
       |> Enum.take(500)
 

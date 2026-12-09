@@ -7,11 +7,11 @@ defmodule Hailstorm.Scenarios.LobbyTestScenario do
   alias Hailstorm.Workers.LobbyCreateWorker
   alias Hailstorm.Workers.LobbyJoinWorker
 
-  use Hailstorm.ScenarioNew
+  use Hailstorm.Scenario
 
-  @impl ScenarioNew
+  @impl Scenario
   def scenario do
-    %ScenarioNew{
+    %Scenario{
       name: "Lobby test",
       module: LobbyTestScenario
     }

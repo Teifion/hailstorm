@@ -57,9 +57,10 @@ defmodule Hailstorm.Party.Creator do
   def handle_info(:spawn_members, state) do
     scenario = %Scenario{
       name: state.scenario.name,
-      worker: Hailstorm.Party.JoinPart,
-      worker_args: %{founder_pid: self()},
-      vus: 4
+      module: __MODULE__
+      # worker: Hailstorm.Party.JoinPart,
+      # worker_args: %{founder_pid: self()},
+      # vus: 4
     }
 
     Logger.info("spawning #{scenario.vus} members for party #{state.party_id}")

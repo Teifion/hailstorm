@@ -1,4 +1,4 @@
-defmodule Hailstorm.ScenarioNew do
+defmodule Hailstorm.Scenario do
   @moduledoc """
   Macro for scenarios and functions related to them.
 
@@ -20,9 +20,8 @@ defmodule Hailstorm.ScenarioNew do
 
   """
   alias Hailstorm.Scenario.System
-  alias Hailstorm.ScenarioNew
 
-  @callback scenario :: ScenarioNew
+  @callback scenario :: Scenario
 
   @enforce_keys [:name, :module]
   defstruct [
@@ -32,9 +31,9 @@ defmodule Hailstorm.ScenarioNew do
 
   defmacro __using__(opts) do
     quote location: :keep, bind_quoted: [opts: opts] do
-      @behaviour Hailstorm.ScenarioNew
+      @behaviour Hailstorm.Scenario
 
-      alias Hailstorm.ScenarioNew
+      alias Hailstorm.Scenario
       alias Hailstorm.Worker
       alias Phoenix.PubSub
 
@@ -86,7 +85,7 @@ defmodule Hailstorm.ScenarioNew do
           accept_logs: true,
           logs: [],
           log_counter: 0,
-          topic: ScenarioNew.topic_name(scenario_data.name)
+          topic: Scenario.topic_name(scenario_data.name)
         }
 
         {:ok, initial_state(state, scenario_data)}
@@ -119,7 +118,7 @@ defmodule Hailstorm.ScenarioNew do
           case m.__info__(:attributes)[:behaviour] do
             [] -> false
             nil -> false
-            b -> Enum.member?(b, Hailstorm.ScenarioNew)
+            b -> Enum.member?(b, Hailstorm.Scenario)
           end
 
         scenario_macro? and function_exported?(m, :scenario, 0)
@@ -158,6 +157,12 @@ defmodule Hailstorm.ScenarioNew do
   end
 
   defdelegate stop_scenario(name), to: Hailstorm.Scenario.System
+
+  def count_workers do
+    System.list_running_scenarios()
+    |> Enum.map(&count_workers/1)
+    |> Enum.sum()
+  end
 
   def count_workers(name) do
     name

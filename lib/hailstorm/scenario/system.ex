@@ -1,7 +1,7 @@
 defmodule Hailstorm.Scenario.System do
   @moduledoc false
 
-  alias Hailstorm.ScenarioNew
+  alias Hailstorm.Scenario
   alias Hailstorm.ScenarioRegistry
   alias Hailstorm.TachyonWorker
   alias Phoenix.PubSub
@@ -49,7 +49,7 @@ defmodule Hailstorm.Scenario.System do
   end
 
   def register_worker(scenario_name, user_id, _pid \\ self()) do
-    topic = ScenarioNew.meta_topic_name(scenario_name)
+    topic = Scenario.meta_topic_name(scenario_name)
     PubSub.broadcast(Hailstorm.PubSub, topic, %{event: :new_worker, user_id: user_id})
 
     Registry.register(ScenarioRegistry, {:worker, user_id}, {:worker, scenario_name})

@@ -6,11 +6,11 @@ defmodule Hailstorm.Scenarios.IdleTestScenario do
   alias Hailstorm.Scenarios.IdleTestScenario
   alias Hailstorm.Workers.IdleWorker
 
-  use Hailstorm.ScenarioNew
+  use Hailstorm.Scenario
 
-  @impl ScenarioNew
+  @impl Scenario
   def scenario do
-    %ScenarioNew{
+    %Scenario{
       name: "Idle test",
       module: IdleTestScenario
     }
