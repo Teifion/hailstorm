@@ -1,9 +1,9 @@
-defmodule Hailstorm.Scenarios.IdleTestScenario do
+defmodule Hailstorm.Scenarios.IdleWorkerScenario do
   @moduledoc """
-  Connects to the server and slowly adds more and more clients as an idle load test.
+  Connects to the server and spawns a single worker per node to sit there idle.
   """
   alias Hailstorm.Helpers.TeiserverHelper
-  alias Hailstorm.Scenarios.IdleTestScenario
+  alias Hailstorm.Scenarios.IdleWorkerScenario
   alias Hailstorm.Workers.IdleWorker
 
   use Hailstorm.Scenario
@@ -12,7 +12,7 @@ defmodule Hailstorm.Scenarios.IdleTestScenario do
   def scenario do
     %Scenario{
       name: "Idle test",
-      module: IdleTestScenario
+      module: IdleWorkerScenario
     }
   end
 

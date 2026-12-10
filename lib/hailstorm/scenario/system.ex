@@ -2,6 +2,7 @@ defmodule Hailstorm.Scenario.System do
   @moduledoc false
 
   alias Hailstorm.Scenario
+  alias Hailstorm.Scenario.Recorder
   alias Hailstorm.ScenarioRegistry
   alias Hailstorm.TachyonWorker
   alias Phoenix.PubSub
@@ -15,12 +16,13 @@ defmodule Hailstorm.Scenario.System do
   end
 
   @impl Supervisor
-  def init(_) do
+  def init(_args) do
     children = [
       # to register individual scenarios
       {Registry, name: ScenarioRegistry, keys: :unique},
       # for the toplevel scenarios
-      {DynamicSupervisor, name: Hailstorm.TopLevelScenarioSupervisor}
+      {DynamicSupervisor, name: Hailstorm.TopLevelScenarioSupervisor},
+      {Recorder, name: Recorder}
     ]
 
     Supervisor.init(children, strategy: :one_for_one)
@@ -71,7 +73,7 @@ defmodule Hailstorm.Scenario.System do
       [] ->
         nil
 
-      [{pid, _}] ->
+      [{pid, _any}] ->
         Logger.info("terminating scenario #{scenario_name} under #{inspect(pid)}")
         # because we want to give the worker some time to properly disconnect
         # we first terminate them before removing the entire supervisor.

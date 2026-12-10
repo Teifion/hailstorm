@@ -1,23 +1,38 @@
 defmodule HailstormWeb.ScenarioLive.Menu do
   @moduledoc false
   alias Hailstorm.Scenario
+  alias Hailstorm.Scenario.Recorder
   alias Hailstorm.Scenario.System
 
   use HailstormWeb, :live_view
 
   @impl LiveView
   def mount(_params, _session, %Socket{} = socket) do
+    :timer.send_interval(5_000, :refresh_live_data)
+
     socket
     |> get_scenario_data()
     |> ok()
   end
 
+  @impl LiveView
+  def handle_info(:refresh_live_data, socket) do
+    socket
+    |> get_scenario_data()
+    |> noreply()
+  end
+
   defp get_scenario_data(socket) do
     running_scenarios = System.list_running_scenarios()
     available_scenarios = Scenario.list_scenarios()
+    results = Recorder.get_results()
 
     socket
-    |> assign(running_scenarios: running_scenarios, available_scenarios: available_scenarios)
+    |> assign(
+      running_scenarios: running_scenarios,
+      available_scenarios: available_scenarios,
+      results: results
+    )
   end
 
   @impl LiveView
@@ -116,6 +131,27 @@ defmodule HailstormWeb.ScenarioLive.Menu do
               <Fontawesome.icon icon="arrow-right" style="regular" /> Start and show
             </span>
           </:action>
+        </.table>
+      </div>
+
+      <div class="mb-4">
+        <h3 class="text-xl font-bold">Results ({Enum.count(@results)})</h3>
+        <.table id="results-table" rows={@results} table_class="table-sm table-hover">
+          <:col :let={{scenario_name, _result}} label="Scenario">{scenario_name}</:col>
+          <:col :let={{_scenario_name, result}} label="Pass?">
+            <span :if={result.passed} class="text-success"><Fontawesome.icon
+              icon="check"
+              style="solid"
+            /></span>
+            <span :if={not result.passed} class="text-error"><Fontawesome.icon
+              icon="times"
+              style="solid"
+            /></span>
+          </:col>
+          <:col :let={{_scenario_name, result}} label="Exit">{result.exit}</:col>
+          <:col :let={{_scenario_name, result}} label="Other">
+            {inspect(Map.drop(result, [:passed, :exit]))}
+          </:col>
         </.table>
       </div>
 

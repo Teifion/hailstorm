@@ -1,9 +1,9 @@
-defmodule Hailstorm.Scenarios.LobbyTestScenario do
+defmodule Hailstorm.Scenarios.GenericLobbyScenario do
   @moduledoc """
-  Creates a lobby and then multiple workers join and leave it
+  Creates a lobby per node and then one joiner for each lobby per node.
   """
   alias Hailstorm.Helpers.TeiserverHelper
-  alias Hailstorm.Scenarios.LobbyTestScenario
+  alias Hailstorm.Scenarios.GenericLobbyScenario
   alias Hailstorm.Workers.LobbyCreateWorker
   alias Hailstorm.Workers.LobbyJoinWorker
 
@@ -13,7 +13,7 @@ defmodule Hailstorm.Scenarios.LobbyTestScenario do
   def scenario do
     %Scenario{
       name: "Lobby test",
-      module: LobbyTestScenario
+      module: GenericLobbyScenario
     }
   end
 

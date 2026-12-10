@@ -19,6 +19,7 @@ defmodule Hailstorm.Scenario do
     handle_worker_message(message, worker_user_id, scenario_state)
 
   """
+  alias Hailstorm.Scenario.Recorder
   alias Hailstorm.Scenario.System
 
   @callback scenario :: Scenario
@@ -34,12 +35,13 @@ defmodule Hailstorm.Scenario do
       @behaviour Hailstorm.Scenario
 
       alias Hailstorm.Scenario
+      alias Hailstorm.Scenario.Recorder
       alias Hailstorm.Worker
       alias Phoenix.PubSub
 
       use GenServer
 
-      def noreply(socket), do: {:noreply, socket}
+      def noreply(state), do: {:noreply, state}
 
       def handle_call(:logs, _from, state) do
         {:reply, state.logs, state}
@@ -80,11 +82,13 @@ defmodule Hailstorm.Scenario do
 
       def init([scenario_data]) do
         System.register_scenario(scenario_data.name)
+        Recorder.register_scenario(scenario_data.name)
 
         state = %{
           accept_logs: true,
           logs: [],
           log_counter: 0,
+          result: nil,
           topic: Scenario.topic_name(scenario_data.name)
         }
 
