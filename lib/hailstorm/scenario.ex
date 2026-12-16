@@ -24,6 +24,8 @@ defmodule Hailstorm.Scenario do
 
   @callback scenario :: Scenario
 
+  @callback init_definition :: list()
+
   @enforce_keys [:name, :module]
   defstruct [
     :name,
@@ -80,19 +82,29 @@ defmodule Hailstorm.Scenario do
       # If we're not accepting logs then don't do anything
       defp add_log(state, _log), do: state
 
-      def init([scenario_data]) do
+      def init([%{scenario: scenario_data, params: params}]) do
         System.register_scenario(scenario_data.name)
         Recorder.register_scenario(scenario_data.name)
 
+        # Put in default params where any are missing
+        params =
+          scenario_data.module.init_definition()
+          |> Map.new(fn {key, field} ->
+            value = Map.get(params, key, field[:default])
+            {key, value}
+          end)
+
+        # Default initial state, can be overridden by the Scenario initial_state/1 function
         state = %{
           accept_logs: true,
           logs: [],
           log_counter: 0,
           result: nil,
+          params: params,
           topic: Scenario.topic_name(scenario_data.name)
         }
 
-        {:ok, initial_state(state, scenario_data)}
+        {:ok, initial_state(state)}
       end
 
       def start_link(init_args) do
@@ -101,10 +113,10 @@ defmodule Hailstorm.Scenario do
         GenServer.start_link(__MODULE__, [init_args])
       end
 
-      def initial_state(state, _args), do: state
+      def initial_state(state), do: state
       def handle_worker_message(_message, _user_id, state), do: {:noreply, state}
 
-      defoverridable initial_state: 2, handle_worker_message: 3
+      defoverridable initial_state: 1, handle_worker_message: 3
     end
   end
 
@@ -140,11 +152,11 @@ defmodule Hailstorm.Scenario do
     end)
   end
 
-  def start_scenario(scenario_module) do
+  def start_scenario(scenario_module, params \\ %{}) do
     result =
       DynamicSupervisor.start_child(
         Hailstorm.TopLevelScenarioSupervisor,
-        {Hailstorm.Scenario.Supervisor, scenario_module}
+        {Hailstorm.Scenario.Supervisor, %{module: scenario_module, params: params}}
       )
 
     case result do
@@ -153,7 +165,7 @@ defmodule Hailstorm.Scenario do
 
       {:error, {:already_started, pid}} ->
         DynamicSupervisor.terminate_child(Hailstorm.TopLevelScenarioSupervisor, pid)
-        start_scenario(scenario_module)
+        start_scenario(scenario_module, params)
 
       other ->
         other

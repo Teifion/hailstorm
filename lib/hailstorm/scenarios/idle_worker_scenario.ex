@@ -8,13 +8,27 @@ defmodule Hailstorm.Scenarios.IdleWorkerScenario do
 
   use Hailstorm.Scenario
 
+  @name "Idle test"
+
   @impl Scenario
   def scenario do
     %Scenario{
-      name: "Idle test",
+      name: @name,
       module: IdleWorkerScenario
     }
   end
+
+  @definition [
+    workers_per_node: [
+      label: "Workers per node",
+      description: "The number of workers spawned for each node.",
+      type: :non_neg_integer,
+      default: 2
+    ]
+  ]
+
+  @impl Scenario
+  def init_definition, do: @definition
 
   @impl GenServer
   def handle_info(:create_workers, state) do
@@ -25,16 +39,17 @@ defmodule Hailstorm.Scenarios.IdleWorkerScenario do
         node: node
       ]
 
-      Worker.start_worker(scenario().name, IdleWorker, opts)
+      Range.new(1, state.params[:workers_per_node])
+      |> Enum.each(fn _idx ->
+        Worker.start_worker(scenario().name, IdleWorker, opts)
+      end)
     end)
-
-    IO.puts("--- Workers created --")
 
     state
     |> noreply()
   end
 
-  def initial_state(state, _args) do
+  def initial_state(state) do
     :timer.send_after(1000, :create_workers)
 
     state

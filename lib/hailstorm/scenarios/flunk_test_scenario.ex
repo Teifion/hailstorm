@@ -16,6 +16,11 @@ defmodule Hailstorm.Scenarios.FlunkScenario do
     }
   end
 
+  @definition []
+
+  @impl Scenario
+  def init_definition, do: @definition
+
   @impl GenServer
   def handle_info(:fail_scenario, state) do
     result = %{
@@ -30,7 +35,7 @@ defmodule Hailstorm.Scenarios.FlunkScenario do
     |> noreply()
   end
 
-  def initial_state(state, _args) do
+  def initial_state(state) do
     :timer.send_after(3000, :fail_scenario)
 
     state

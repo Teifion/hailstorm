@@ -1,0 +1,26 @@
+<Layouts.app flash={@flash} site_menu_active={@site_menu_active}>
+  <h3 class="font-bold text-xl">{@scenario_name} definition page</h3>
+
+  <div class="mt-4">
+    <h3 class="font-bold text-xl">Field definition</h3>
+    <.table id="fields-table" rows={@definition} table_class="table-sm table-hover">
+      <:col :let={{key, _field}} label="Name">
+        <span class="font-mono">{key}</span>
+      </:col>
+      <:col :let={{_key, field}} label="Label">
+        {field[:label]}
+      </:col>
+      <:col :let={{_key, field}} label="Description">
+        {field[:description]}
+      </:col>
+      <:col :let={{_key, field}} label="Type">
+        <span class="font-mono">{field[:type]}</span>
+      </:col>
+      <:col :let={{_key, field}} label="Default">
+        {inspect(field[:default])}
+      </:col>
+    </.table>
+  </div>
+
+  <.back navigate={~p"/scenarios"}>Back</.back>
+</Layouts.app>

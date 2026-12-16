@@ -17,6 +17,11 @@ defmodule Hailstorm.Scenarios.CrashScenario do
     }
   end
 
+  @definition []
+
+  @impl Scenario
+  def init_definition, do: @definition
+
   @impl GenServer
   def handle_info(:crash_scenario, state) do
     raise "Crash scenario crashes"
@@ -25,7 +30,7 @@ defmodule Hailstorm.Scenarios.CrashScenario do
     |> noreply()
   end
 
-  def initial_state(state, _args) do
+  def initial_state(state) do
     :timer.send_after(3000, :crash_scenario)
 
     state

@@ -51,6 +51,16 @@ defmodule HailstormWeb.ScenarioLive.Show do
     |> noreply()
   end
 
+  def handle_event("stop-scenario-back", _params, socket) do
+    %Socket{assigns: %{scenario_name: scenario_name}} = socket
+    Scenario.stop_scenario(scenario_name)
+
+    socket
+    |> put_flash(:info, "Scenario stopped")
+    |> redirect(to: ~p"/scenarios")
+    |> noreply()
+  end
+
   def handle_event("restart-scenario", _params, socket) do
     # If we are restarting it there's a possibility something was changed
     # so lets reload the code _before_ we restart it
