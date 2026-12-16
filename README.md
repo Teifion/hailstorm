@@ -14,3 +14,9 @@ mix phx.server
 - Start a scenario of your choice
 - Optionally show details of the scenario
 
+
+## Tips/Info
+
+- The scenario list "Refresh" button will trigger a code-reload on the Teiserver instance
+
+

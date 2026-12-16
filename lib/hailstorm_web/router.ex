@@ -50,6 +50,7 @@ defmodule HailstormWeb.Router do
       ] do
       live "/", Menu, :menu
       live "/show/:scenario_name", Show, :show
+      live "/definition/:scenario_name", Definition, :definition
     end
   end
 
@@ -67,7 +68,7 @@ defmodule HailstormWeb.Router do
     # as long as you are also using SSL (which you should anyway).
     import Phoenix.LiveDashboard.Router
 
-    scope "/dev" do
+    scope "/" do
       pipe_through :browser
 
       live_dashboard "/dashboard", metrics: HailstormWeb.Telemetry

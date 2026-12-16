@@ -3,6 +3,7 @@ defmodule HailstormWeb.ScenarioLive.Menu do
   alias Hailstorm.Scenario
   alias Hailstorm.Scenario.Recorder
   alias Hailstorm.Scenario.System
+  alias HailstormWeb.ScenarioLive.FormComponent
 
   use HailstormWeb, :live_view
 
@@ -11,14 +12,31 @@ defmodule HailstormWeb.ScenarioLive.Menu do
     :timer.send_interval(5_000, :refresh_live_data)
 
     socket
+    |> assign(definition: nil)
     |> get_scenario_data()
     |> ok()
+  end
+
+  # We need this or closing the modal will error, it doesn't actually do anything though
+  @impl LiveView
+  def handle_params(_params, _url, socket) do
+    socket
+    |> noreply()
   end
 
   @impl LiveView
   def handle_info(:refresh_live_data, socket) do
     socket
     |> get_scenario_data()
+    |> noreply()
+  end
+
+  def handle_info({FormComponent, {:custom_scenario, scenario_name, params}}, socket) do
+    scenario = Scenario.get_scenario(scenario_name)
+    Scenario.start_scenario(scenario.module, params)
+
+    socket
+    |> push_navigate(to: ~p"/scenarios/show/#{scenario_name}")
     |> noreply()
   end
 
@@ -52,6 +70,20 @@ defmodule HailstormWeb.ScenarioLive.Menu do
         |> get_scenario_data()
         |> noreply()
       end
+    else
+      socket
+      |> put_flash(:error, "Unable to find scenario")
+      |> noreply()
+    end
+  end
+
+  def handle_event("scenario-form", %{"scenario" => scenario_name} = _params, socket) do
+    scenario = Scenario.get_scenario(scenario_name)
+
+    if scenario do
+      socket
+      |> assign(definition: scenario.module.init_definition(), scenario_name: scenario_name)
+      |> noreply()
     else
       socket
       |> put_flash(:error, "Unable to find scenario")
@@ -101,10 +133,29 @@ defmodule HailstormWeb.ScenarioLive.Menu do
               style="solid"
             /></span>
           </:col>
-          <:action :let={scenario}>
+
+          <:col :let={scenario} label="Links">
+            <a
+              class="btn btn-sm btn-secondary btn-soft ml-4"
+              href={~p"/scenarios/definition/#{scenario.name}"}
+            >
+              <Fontawesome.icon icon="code" style="regular" /> Definition
+            </a>
+          </:col>
+
+          <:col :let={scenario} label="Actions">
+            <span
+              :if={not Enum.member?(@running_scenarios, scenario.name)}
+              class="btn btn-sm btn-success me-4"
+              phx-click="scenario-form"
+              phx-value-scenario={scenario.name}
+            >
+              <Fontawesome.icon icon="keyboard" style="regular" /> Custom start
+            </span>
+
             <span
               :if={Enum.member?(@running_scenarios, scenario.name)}
-              class="btn btn-sm btn-error"
+              class="btn btn-sm btn-error me-4"
               phx-click="stop-scenario"
               phx-value-scenario={scenario.name}
             >
@@ -113,24 +164,23 @@ defmodule HailstormWeb.ScenarioLive.Menu do
 
             <span
               :if={not Enum.member?(@running_scenarios, scenario.name)}
-              class="btn btn-sm btn-success"
+              class="btn btn-sm btn-success me-4"
               phx-click="start-scenario"
               phx-value-scenario={scenario.name}
             >
-              <Fontawesome.icon icon="play" style="regular" /> Start scenario
+              <Fontawesome.icon icon="play" style="regular" /> Quick start
             </span>
 
             <span
               :if={not Enum.member?(@running_scenarios, scenario.name)}
-              class="btn btn-sm btn-info ml-4"
+              class="btn btn-sm btn-info me-4"
               phx-click="start-scenario"
               phx-value-scenario={scenario.name}
               phx-value-action="redirect"
             >
-              <Fontawesome.icon icon="play" style="regular" />
-              <Fontawesome.icon icon="arrow-right" style="regular" /> Start and show
+              <Fontawesome.icon icon="arrow-right" style="regular" /> Quick start &amp; show
             </span>
-          </:action>
+          </:col>
         </.table>
       </div>
 
@@ -157,6 +207,21 @@ defmodule HailstormWeb.ScenarioLive.Menu do
 
       <.back navigate={~p"/"}>Back</.back>
     </Layouts.app>
+
+    <.modal
+      :if={@definition}
+      id="scenario-modal"
+      show
+      on_cancel={JS.navigate(~p"/scenarios")}
+    >
+      <.live_component
+        module={FormComponent}
+        id={:new}
+        title={@scenario_name}
+        definition={@definition}
+        patch={~p"/scenarios"}
+      />
+    </.modal>
     """
   end
 end

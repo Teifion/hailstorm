@@ -26,6 +26,17 @@ defmodule HailstormWeb.GeneralLive.Menu do
         >
           Cluster
         </.menu_page_link>
+
+        <%!--
+          Not using the sigil because it warns about the dashboard not
+          being a link, even though it is
+        --%>
+        <.menu_page_link
+          icon="fa-tachometer-alt"
+          url="/dashboard"
+        >
+          LiveDashboard
+        </.menu_page_link>
       </div>
     </Layouts.app>
     """

@@ -19,6 +19,11 @@ defmodule Hailstorm.Scenarios.SuccessScenario do
     }
   end
 
+  @definition []
+
+  @impl Scenario
+  def init_definition, do: @definition
+
   @impl GenServer
   def handle_info(:complete_scenario, state) do
     result = %{
@@ -33,7 +38,7 @@ defmodule Hailstorm.Scenarios.SuccessScenario do
     |> noreply()
   end
 
-  def initial_state(state, _args) do
+  def initial_state(state) do
     :timer.send_after(1000, :complete_scenario)
 
     state

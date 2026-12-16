@@ -1,7 +1,14 @@
 <Layouts.app flash={@flash} site_menu_active={@site_menu_active}>
-  <h3 class="font-bold text-xl">{@scenario_name} detail page</h3>
+  <h3 class="font-bold text-xl">{@scenario_name} running details page</h3>
 
   <div class="float-end mb-4">
+    <span
+      class="btn btn-sm btn-error mt-2"
+      phx-click="stop-scenario-back"
+    >
+      <Fontawesome.icon icon="arrow-left" style="solid" /> Stop and back
+    </span>
+
     <span
       class="btn btn-sm btn-error mt-2"
       phx-click="stop-scenario"

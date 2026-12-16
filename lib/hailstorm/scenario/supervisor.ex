@@ -5,16 +5,21 @@ defmodule Hailstorm.Scenario.Supervisor do
 
   use Supervisor
 
-  def start_link(module) do
+  def start_link(%{module: module} = args) do
     name = module.scenario().name
 
-    Supervisor.start_link(__MODULE__, module,
+    Supervisor.start_link(
+      __MODULE__,
+      %{
+        module: module,
+        params: Map.get(args, :params, %{})
+      },
       name: Scenario.System.via_scenario_supervisor_name(name)
     )
   end
 
   @impl Supervisor
-  def init(scenario_module) do
+  def init(%{module: scenario_module, params: params}) do
     name = scenario_module.scenario().name
 
     Scenario.System.register_scenario_supervisor(name)
@@ -22,13 +27,7 @@ defmodule Hailstorm.Scenario.Supervisor do
     children = [
       {DynamicSupervisor,
        name: Scenario.System.via_worker_sup_name(name), strategy: :one_for_one},
-      {scenario_module, scenario_module.scenario()}
-      # {Scenario.StartTask, scenario},
-      # {Task,
-      #  fn ->
-      #    :timer.sleep(scenario.duration)
-      #    Task.start(Scenario.System, :stop_scenario, [name])
-      #  end}
+      {scenario_module, %{scenario: scenario_module.scenario(), params: params}}
     ]
 
     Supervisor.init(children, strategy: :one_for_one)

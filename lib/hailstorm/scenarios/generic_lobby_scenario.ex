@@ -17,6 +17,24 @@ defmodule Hailstorm.Scenarios.GenericLobbyScenario do
     }
   end
 
+  @definition [
+    lobbies_per_node: [
+      label: "Lobbies per node",
+      description: "The number of lobbies to spin up on each node.",
+      type: :non_neg_integer,
+      default: 1
+    ],
+    joiners_per_lobby: [
+      label: "Joiners per lobby",
+      description: "The number of joiners per lobby.",
+      type: :non_neg_integer,
+      default: 1
+    ]
+  ]
+
+  @impl Scenario
+  def init_definition, do: @definition
+
   @impl GenServer
   def handle_info(:add_hosts, state) do
     TeiserverHelper.list_nodes()
@@ -26,7 +44,10 @@ defmodule Hailstorm.Scenarios.GenericLobbyScenario do
         node: node
       ]
 
-      Worker.start_worker(scenario().name, LobbyCreateWorker, opts)
+      Range.new(1, state.params[:lobbies_per_node])
+      |> Enum.each(fn _idx ->
+        Worker.start_worker(scenario().name, LobbyCreateWorker, opts)
+      end)
     end)
 
     state
@@ -44,7 +65,10 @@ defmodule Hailstorm.Scenarios.GenericLobbyScenario do
         lobby_id: lobby_id
       ]
 
-      Worker.start_worker(scenario().name, LobbyJoinWorker, opts)
+      Range.new(1, state.params[:joiners_per_lobby])
+      |> Enum.each(fn _idx ->
+        Worker.start_worker(scenario().name, LobbyJoinWorker, opts)
+      end)
     end)
 
     state
@@ -59,7 +83,7 @@ defmodule Hailstorm.Scenarios.GenericLobbyScenario do
 
   def handle_worker_message(_message, _user_id, state), do: noreply(state)
 
-  def initial_state(state, _args) do
+  def initial_state(state) do
     send(self(), :add_hosts)
 
     Map.merge(state, %{
