@@ -35,7 +35,6 @@ defmodule Mix.Tasks.Hailstorm.Run do
     else
       Application.ensure_all_started([:hailstorm])
 
-      # Do a check
       if CheckPlug.check?() == false do
         shell.error("Teiserver check failed")
         exit({:shutdown, 1})
