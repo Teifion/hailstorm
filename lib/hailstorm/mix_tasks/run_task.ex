@@ -7,7 +7,6 @@ defmodule Mix.Tasks.Hailstorm.Run do
   alias Hailstorm.Scenarios.ScenarioTask
 
   @shortdoc "Run one or more scenarios"
-  # @usage_str "Usage: `mix hailstorm.run --scenarios=Success,Flunk`"
 
   use Mix.Task
 
