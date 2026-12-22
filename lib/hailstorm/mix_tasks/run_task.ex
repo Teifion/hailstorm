@@ -41,8 +41,7 @@ defmodule Mix.Tasks.Hailstorm.Run do
 
       results = scenarios
         |> Enum.map(fn scenario ->
-          params = %{}
-          ScenarioTask.start_scenario_task(scenario.module, params)
+          ScenarioTask.start_scenario_task(scenario.module, %{})
         end)
       |> Task.await_many()
 
