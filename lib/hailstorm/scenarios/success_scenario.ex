@@ -9,7 +9,7 @@ defmodule Hailstorm.Scenarios.SuccessScenario do
 
   use Hailstorm.Scenario
 
-  @name "Success scenario"
+  @name "Success"
 
   @impl Scenario
   def scenario do

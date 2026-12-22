@@ -7,7 +7,7 @@ defmodule Hailstorm.Scenarios.CrashScenario do
 
   use Hailstorm.Scenario
 
-  @name "Crash scenario"
+  @name "Crash"
 
   @impl Scenario
   def scenario do

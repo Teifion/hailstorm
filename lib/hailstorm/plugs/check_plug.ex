@@ -37,14 +37,17 @@ defmodule Hailstorm.Plugs.CheckPlug do
     end
   end
 
-  defp check? do
+  @doc """
+  Attempts a connection to a Teiserver node hailstorm endpoint. If it is anything
+  other than a successful check the response if false.
+  """
+  def check? do
     url = Tachyon.server_url("check")
-    resp = Req.get!(url)
+    response = Req.get(url, connect_options: [timeout: 100], retry: false)
 
-    if resp.status == 200 do
-      true
-    else
-      false
+    case response do
+      {:ok, %Req.Response{status: 200}} -> true
+      _any -> false
     end
   end
 end

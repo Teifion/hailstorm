@@ -1,12 +1,11 @@
 defmodule Hailstorm.Scenario.Recorder do
   @moduledoc """
   A GenServer used to store results of scenarios.
-
-  # TODO Monitor scenarios to record if they go down unexpectedly
   """
 
   alias Hailstorm.Scenario
   alias Hailstorm.ScenarioRegistry
+  alias Phoenix.PubSub
 
   use GenServer
 
@@ -77,7 +76,8 @@ defmodule Hailstorm.Scenario.Recorder do
     {:ok,
      %{
        results: %{},
-       running: %{}
+       running: %{},
+       listeners: %{}
      }}
   end
 
@@ -106,6 +106,13 @@ defmodule Hailstorm.Scenario.Recorder do
   end
 
   defp register_result(state, scenario_name, result) do
+    topic = Scenario.meta_topic_name(scenario_name)
+
+    PubSub.broadcast(Hailstorm.PubSub, topic, %{
+      event: :completed,
+      result: result
+    })
+
     %{
       state
       | results: Map.put(state.results, scenario_name, result),

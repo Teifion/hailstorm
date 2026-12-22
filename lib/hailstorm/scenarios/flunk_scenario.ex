@@ -6,7 +6,7 @@ defmodule Hailstorm.Scenarios.FlunkScenario do
 
   use Hailstorm.Scenario
 
-  @name "Flunk scenario"
+  @name "Flunk"
 
   @impl Scenario
   def scenario do
